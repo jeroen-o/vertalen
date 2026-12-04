@@ -1428,3 +1428,20 @@ VERTAAL_TM = VERTAAL_TM.concat([
 ["{0}, M.M. {1} en {2},", "{0}, M.M. {1} and {2},"]
 ]);
 VERTAAL_KEEP = VERTAAL_KEEP.concat(["Jessie {0}","Jesse {0}","Jessie Floor","Jesse Martijn","Jessie","Jesse","{0}, M.M.","{0}, M.M. {1}","{0}e{1}da-{2}cc{3}-{4}d-{5}ec-cdbd{6}dd{7}"]);
+/* leningdeelregels in de adviessamenvatting: alle combinaties van aflosvorm, looptijd en rentevaste periode */
+(function () {
+  var vorm = { "annuïteiten": "annuity", "aflossingsvrij": "interest-only", "lineair": "linear", "spaarhypotheek": "savings mortgage", "bankspaar": "bank savings" };
+  var add = [];
+  function dur(i, nl) { return nl ? ["{" + i + "} jaar", "{" + i + "} jaar en {" + (i + 1) + "} maanden"] : ["{" + i + "} years", "{" + i + "} years and {" + (i + 1) + "} months"]; }
+  Object.keys(vorm).forEach(function (v) {
+    [0, 1].forEach(function (a) {
+      [0, 1].forEach(function (c) {
+        var i2 = a ? 3 : 2, i3 = i2 + (c ? 2 : 1);
+        var nl = "{0}, " + v + ", " + dur(1, 1)[a] + ", " + dur(i2, 1)[c] + " vast";
+        var en = "{0}, " + vorm[v] + ", " + dur(1, 0)[a] + ", " + dur(i2, 0)[c] + " fixed";
+        add.push([nl, en], [nl + ", {" + i3 + "}", en + ", {" + i3 + "}"], [nl + ", {" + i3 + "} {" + (i3 + 1) + "}", en + ", {" + i3 + "} {" + (i3 + 1) + "}"], [nl + ",", en + ","]);
+      });
+    });
+  });
+  VERTAAL_TM = VERTAAL_TM.concat(add);
+})();

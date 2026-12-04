@@ -104,7 +104,7 @@
           if (Math.abs(c.lines[0].y - b.lines[0].y) > 160) continue;
           if (Math.min(c.x2, b.x2) - Math.max(c.x, b.x) <= 0) continue;
           const dl = Math.abs(c.x - b.x), dr = Math.abs(c.x2 - b.x2), dc = Math.abs((c.x + c.x2) / 2 - (b.x + b.x2) / 2);
-          if (dl < 1.2 && dr > 2) L++; else if (dr < 1.2 && dl > 2) R++; else if (dc < 1.2 && dl > 2) C++;
+          if (dl < 1.2) L++; else if (dr < 1.2 && dl > 2) R++; else if (dc < 1.2 && dl > 2) C++;
         }
         b.align = (R > L && R >= C) ? 'right' : (C > L && C > R) ? 'center' : 'left';
       }
@@ -212,8 +212,43 @@
     const pages = pdf.getPages();
     state.pages.forEach((pg, pi) => {
       const page = pages[pi];
+      const texts = [];
+      // Labels (bijv. "Einde relatie:") die in het Engels langer zijn: de tekst erachter op dezelfde regel opschuiven i.p.v. het label te verkleinen
+      const isTr = x => x.res && x.res.src !== 'num' && x.res.mode !== 'lines' && x.res.en !== x.text && x.lines.length === 1;
+      const shiftNb = (x2, y0, xEnd, size, fits) => {
+        const nb = pg.blocks.filter(o => o.x > x2 - 0.5 && Math.abs(o.lines[0].y - y0) < 1.5).sort((a, c) => a.x - c.x)[0];
+        if (!nb || nb.lines.length !== 1 || !nb.res || nb.res.mode === 'lines') return false;
+        if (!fits && !isTr(nb)) nb.redraw = true;
+        if (!fits || (isTr(nb) && nb.x - x2 < size * 1.5)) { nb.shiftX = xEnd + size * 0.45; nb.align = 'left'; return true; }
+        return false;
+      };
       for (const b of pg.blocks) {
-        const r = b.res; if (!r || r.src === 'num') continue;
+        if (!b.res || b.res.mode !== 'lines' || b.align === 'right' || b.align === 'center') continue;
+        const font = b.bold ? bold : reg, san = b.bold ? sanB : sanR;
+        b.lines.forEach((l, i) => {
+          const en = b.res.lines[i]; if (!en || en === l.str) return;
+          const t0 = san(en); if (!t0) return;
+          const w = font.widthOfTextAtSize(t0, l.size);
+          const fits = w <= Math.max((l.hi || l.x2) - l.x, l.x2 - l.x);
+          if (fits) return;
+          if (shiftNb(l.x2, l.y, l.x + w, l.size, false)) l.fullWidth = true;
+        });
+      }
+      for (const b of pg.blocks) {
+        if (!isTr(b) || b.align === 'right' || b.align === 'center') continue;
+        const t0 = (b.bold ? sanB : sanR)(b.res.en); if (!t0) continue;
+        const w = (b.bold ? bold : reg).widthOfTextAtSize(t0, b.size);
+        const fits = w <= Math.max(b.hi - b.x, b.x2 - b.x);
+        if (fits && !/:\s*$/.test(t0)) continue;
+        const y0 = b.lines[0].y;
+        const nb = pg.blocks.filter(o => o !== b && o.x > b.x2 - 0.5 && Math.abs(o.lines[0].y - y0) < 1.5).sort((a, c) => a.x - c.x)[0];
+        if (!nb || nb.lines.length !== 1 || !nb.res || nb.res.mode === 'lines') continue;
+        if (!isTr(nb)) { if (fits) continue; nb.redraw = true; }
+        const nx = b.x + w + b.size * 0.45;
+        if (!fits || nb.x - b.x2 < b.size * 1.5) { nb.shiftX = nx; nb.align = 'left'; if (!fits) b.fullWidth = true; }
+      }
+      for (const b of pg.blocks) {
+        const r = b.res; if (!r || (r.src === 'num' && !b.redraw)) continue;
         const font = b.bold ? bold : reg, san = b.bold ? sanB : sanR;
         if (r.mode === 'lines') {
           b.lines.forEach((l, i) => {
@@ -224,23 +259,24 @@
             const t = san(en); if (!t) return;
             const av = b.align === 'right' ? l.x2 - (l.lo || l.x) : b.align === 'center' ? (l.x2 - l.x) * 1.12 : (l.hi || l.x2) - l.x;
             const w0 = font.widthOfTextAtSize(t, l.size);
-            const s = w0 > av ? Math.max(l.size * 0.7, l.size * av / w0) : l.size;
-            drawLine(page, font, t, s, l.x, l.x2, l.y, b.align, col.fg);
+            const s = l.fullWidth || w0 <= av ? l.size : Math.max(l.size * 0.7, l.size * av / w0);
+            texts.push(() => drawLine(page, font, t, s, l.x, l.x2, l.y, b.align, col.fg));
           });
           continue;
         }
-        if (r.en === b.text) continue;
-        const t = san(r.en);
+        if (r.en === b.text && !b.redraw) continue;
+        const t = san(b.redraw ? (r.src === 'num' ? b.text : (r.en || b.text)) : r.en);
         const ext = b.lines.length > 1 ? b.size * 0.08 : 0;
         page.drawRectangle({ x: b.x - 0.8 - ext, y: b.yBottom - 0.3, width: b.x2 - b.x + 0.8 + 2 * ext, height: b.yTop - b.yBottom + 0.6, color: C(b.bg) });
         if (!t) continue;
         const W = b.x2 - b.x;
         if (b.lines.length === 1) {
-          let avail = b.align === 'right' ? b.x2 - b.lo : b.align === 'center' ? 2 * Math.min((b.x + b.x2) / 2 - b.lo, b.hi - (b.x + b.x2) / 2) : b.hi - b.x;
-          avail = Math.max(avail, W);
+          const bx = b.shiftX || b.x;
+          let avail = b.align === 'right' ? b.x2 - b.lo : b.align === 'center' ? 2 * Math.min((b.x + b.x2) / 2 - b.lo, b.hi - (b.x + b.x2) / 2) : b.hi - bx;
+          avail = Math.max(avail, b.shiftX ? Math.max(b.hi, b.x2) - bx : W);
           const w0 = font.widthOfTextAtSize(t, b.size);
-          const s = w0 > avail ? Math.max(b.size * 0.7, b.size * avail / w0) : b.size;
-          drawLine(page, font, t, s, b.x, b.x2, b.lines[0].y, b.align, b.fg);
+          const s = b.fullWidth || w0 <= avail ? b.size : Math.max(b.size * 0.7, b.size * avail / w0);
+          texts.push(() => drawLine(page, font, t, s, bx, Math.max(b.x2, bx), b.lines[0].y, b.align, b.fg));
         } else {
           let s = b.size, lines;
           for (; ;) {
@@ -249,9 +285,10 @@
             s -= b.size * 0.03;
           }
           const lead = b.leading * s / b.size;
-          lines.forEach((ln, i) => drawLine(page, font, ln, s, b.x, b.x2, b.lines[0].y - i * lead, b.align === 'right' || b.align === 'center' ? b.align : 'left', b.fg));
+          texts.push(() => lines.forEach((ln, i) => drawLine(page, font, ln, s, b.x, b.x2, b.lines[0].y - i * lead, b.align === 'right' || b.align === 'center' ? b.align : 'left', b.fg)));
         }
       }
+      texts.forEach(f => f());
     });
     if ($('#addNote').checked && pages[0]) {
       const p = pages[0], { width, height } = p.getSize();
