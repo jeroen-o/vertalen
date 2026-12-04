@@ -100,7 +100,7 @@
   }
 
   // ---------- Normalisatie / placeholders ----------
-  const NUM_RE = /-?€\s?-?\d[\d.]*(?:,\d+)?|\d+(?:[.,]\d+)*\s?%|\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*/g;
+  const NUM_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|-?€\s?-?\d+(?:\.\d{3})*(?:,\d+)?(?:,-)?|\d+(?:[.,]\d+)*\s?%|\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{2}-\d{2}|\d+(?:[.,]\d+)*/g;
 
   function isNumberish(s) {
     const t = s.replace(NUM_RE, '').replace(/[\s\-–+*()/:|x×]/g, '');
@@ -135,15 +135,22 @@
       const m = t.match(dateRe);
       if (m) m[1].split(/\s+&\s+|\s+en\s+/).forEach(n => ents.add(n.trim()));
     }
-    for (const pg of pages) for (const t of pg) {
-      const m = t.match(/Neem contact op met (.+?) via /);
+    for (const pg of pages.slice(0, 4)) for (const t of pg) {
+      const m = t.match(/^([A-ZÀ-Ý][\wÀ-ÿ'’-]+(?: [\wÀ-ÿ'’-]+){1,4}) \(\d{2}\)$/);
       if (m) ents.add(m[1].trim());
+    }
+    for (const pg of pages) for (const t of pg) {
+      const m = t.match(/Neem (?:gerust )?contact op met (.+?) via /);
+      if (m) ents.add(m[1].trim());
+      const g = t.match(/^(?:Beste|Geachte) (.+?),/);
+      if (g) g[1].split(/\s+en\s+|\s*&\s*/).forEach(n => { n = n.trim(); if (/^[A-ZÀ-Ý]/.test(n) && n.split(' ').length <= 4) ents.add(n); });
     }
     return [...ents].filter(e => e.length > 1);
   }
   function expandNames(people) {
     const ents = new Set(people);
     for (const full of people) {
+      if (/[()]/.test(full)) { ents.add(full.replace(/\s*\(.*?\)\s*/g, ' ').trim()); continue; } // kantoor/adviseur
       const parts = full.split(/\s+/);
       if (parts.length >= 2) {
         const first = parts[0], last = parts.slice(1).join(' ');
@@ -177,8 +184,20 @@
   }
   Translator.prototype.addTM = function (obj) {
     // sleutels in het TM zijn al genormaliseerd ({0}, {1}, ...); array van paren of object
-    if (Array.isArray(obj)) { for (const p of obj) this.tm[p[0]] = p[1]; }
-    else for (const k in obj) this.tm[k] = obj[k];
+    const pairs = Array.isArray(obj) ? obj : Object.keys(obj).map(k => [k, obj[k]]);
+    for (const p of pairs) this.tm[p[0]] = p[1];
+    // meerzins-items ook per zin registreren (zodat losse zinnen elders ook herkend worden)
+    for (const [nl, en] of pairs) {
+      const a = splitSentences(nl), b = splitSentences(en);
+      if (a.length < 2 || a.length !== b.length) continue;
+      a.forEach((sn, i) => {
+        const ph = []; sn.replace(/\{(\d+)\}/g, (m, d) => { if (!ph.includes(d)) ph.push(d); return m; });
+        const ok = (b[i].match(/\{(\d+)\}/g) || []).every(m => ph.includes(m.slice(1, -1)));
+        if (!ok) return;
+        const ren = s => s.replace(/\{(\d+)\}/g, (m, d) => '{' + ph.indexOf(d) + '}');
+        const k = ren(sn); if (this.tm[k] === undefined) this.tm[k] = ren(b[i]);
+      });
+    }
   };
   Translator.prototype.addKeep = function (arr) { for (const k of arr) { const kk = /\{\d+\}/.test(k) ? k : toKey(k).key; this.tm[kk] = kk; } };
   Translator.prototype.setEntities = function (ents) {
@@ -205,6 +224,24 @@
         return { en, src: 'rule' };
       }
     }
+    // label met dubbele punt: "Label: waarde"
+    const lm = s.match(/^([^:]{2,60}):(?:\s+(.*))?$/);
+    if (lm) {
+      const L = this.lookupSentence(lm[1]);
+      if (L && L.src !== 'num') {
+        if (!lm[2]) return { en: L.en + ':', src: 'tm' };
+        const V = this.lookupSentence(lm[2]);
+        return { en: L.en + ': ' + (V ? V.en : lm[2]), src: 'tm' };
+      }
+    }
+    // rij met losse waarden ("Ja Nee Ja", "Beperkt Volledig Niet")
+    const words = s.split(' ');
+    if (words.length > 1 && words.length <= 10) {
+      const tw = words.map(w => { const k = toKey(w, this.tokRe); return this.tm[k.key] !== undefined ? fill(this.tm[k.key], k.vals) : null; });
+      if (tw.every(x => x !== null)) return { en: tw.join(' '), src: 'tm' };
+    }
+    // codes zonder spaties (polis-/rekeningnummers, IBAN, kenmerken)
+    if (!/\s/.test(s) && /\d|\{\d+\}/.test(s) && !/[a-z]{4,}/.test(s.replace(/\{\d+\}/g, ''))) return { en: s, src: 'num' };
     // adresregels (postcode / straatnaam + huisnummer) ongewijzigd laten
     if (s.split(' ').length <= 8 && (/\b\d{4} ?[A-Z]{2}\b/.test(s) || /[a-zà-ÿ](straat|weg|laan|plein|gracht|kade|singel|dijk|steeg|hof|park|dreef|pad)\s+\d+/i.test(s))) return { en: s, src: 'num' };
     return null;
