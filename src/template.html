@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adviesrapport vertalen naar het Engels</title>
+<meta name="description" content="Upload je Nederlandse hypotheekadviesrapport (PDF) en download direct een Engelse versie met behoud van opmaak. Alles gebeurt lokaal in je browser – er wordt niets geüpload.">
+<link rel="canonical" href="https://jeroen-o.github.io/vertalen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Adviesrapport vertalen">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://jeroen-o.github.io/vertalen/">
+<meta property="og:title" content="Adviesrapport vertalen naar het Engels">
+<meta property="og:description" content="Upload je hypotheekadviesrapport (PDF) en download direct een Engelse versie met dezelfde opmaak. 100% lokaal in je browser.">
+<meta property="og:image" content="https://jeroen-o.github.io/vertalen/og-image.png">
+<meta property="og:image:secure_url" content="https://jeroen-o.github.io/vertalen/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adviesrapport vertalen: van Nederlands naar Engels met behoud van opmaak">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adviesrapport vertalen naar het Engels">
+<meta name="twitter:description" content="Upload je hypotheekadviesrapport (PDF) en download direct een Engelse versie met dezelfde opmaak. 100% lokaal in je browser.">
+<meta name="twitter:image" content="https://jeroen-o.github.io/vertalen/og-image.png">
+<meta name="theme-color" content="#00305e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300305e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' text-anchor='middle' fill='%23f39200'%3EEN%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#00305e;--navy2:#0b4a8b;--orange:#f39200;--bg:#f3f6fa;--card:#fff;--ink:#1d2a3a;--muted:#5b6b7d;--line:#dde4ec;--ok:#2e8b57;--warn:#c25e00;--radius:12px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--navy);color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0}
+.logo{width:38px;height:38px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px}
+.logo b{color:var(--orange)}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.top span{opacity:.75;font-size:13px}
+.hero{padding:26px 0 30px}
+.hero h2{font-size:clamp(22px,3.4vw,32px);margin:0 0 6px;line-height:1.2}
+.hero p{margin:0;max-width:720px;opacity:.9}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-size:13px}
+main{padding:22px 0 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,30,60,.04)}
+.card h3{margin:0 0 12px;font-size:17px;color:var(--navy)}
+.drop{border:2px dashed #9fb3c8;border-radius:var(--radius);padding:34px 16px;text-align:center;cursor:pointer;transition:.15s;background:#f9fbfd}
+.drop:hover,.drop.over,.drop:focus{border-color:var(--orange);background:#fff8ef;outline:none}
+.drop .ic{font-size:34px;line-height:1}
+.drop strong{display:block;font-size:17px;margin:8px 0 2px;color:var(--navy)}
+.drop small{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label.lbl{display:block;font-weight:600;font-size:13px;margin-bottom:4px;color:var(--navy)}
+textarea,input[type=text]{width:100%;border:1px solid #c7d3df;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+textarea:focus,input:focus{outline:2px solid #ffd49a;border-color:var(--orange)}
+.hint{color:var(--muted);font-size:12.5px;margin-top:4px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px}
+.btn{appearance:none;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn:hover{background:var(--navy2)}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.primary:hover{background:#d98200}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #c7d3df}
+.btn.ghost:hover{border-color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#progress{margin-top:16px}
+.barw{height:10px;background:#e6ecf2;border-radius:99px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffb84d);transition:width .2s}
+#progressText{font-size:13px;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.prevhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pv figure{margin:0}
+.pv figcaption{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.pv .cw{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.pv canvas{width:100%;height:auto;display:block}
+.mrow{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.msrc{font-size:13.5px}
+.mpg{display:inline-block;background:#fff1de;color:var(--warn);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-right:6px;cursor:pointer}
+#missingList{max-height:520px;overflow:auto;margin:8px 0 12px}
+.note{border-left:4px solid var(--orange);background:#fff8ef;padding:10px 14px;border-radius:6px;font-size:13.5px}
+.err{border-left:4px solid #c0392b;background:#fdecea;padding:10px 14px;border-radius:6px;margin-top:14px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 16px 40px}
+@media (max-width:760px){.grid2,.pv,.mrow{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><div class="logo">N<b>E</b></div><div><h1>Adviesrapport vertalen</h1><span>Nederlands → Engels, met behoud van opmaak</span></div></div>
+    <div class="hero">
+      <h2>Upload je adviesrapport en download het in het Engels</h2>
+      <p>Voor klanten die beter Engels lezen: dezelfde PDF, dezelfde opmaak, Engelse tekst. Bedragen, data en namen blijven ongewijzigd.</p>
+      <div class="pills"><span class="pill">🔒 100% lokaal in je browser</span><span class="pill">Geen upload, geen API</span><span class="pill">Werkt met Blinqx-adviesrapporten</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h3>1. Upload het adviesrapport (PDF)</h3>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Kies een PDF-bestand">
+      <div class="ic">📄</div>
+      <strong>Sleep de PDF hierheen of klik om te kiezen</strong>
+      <small id="fileName">Het bestand verlaat je computer niet</small>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+    <div id="progress" hidden><div class="barw"><div id="bar"></div></div><div id="progressText"></div></div>
+    <div id="error" class="err" hidden></div>
+  </section>
+
+  <section class="card">
+    <h3>Instellingen</h3>
+    <div class="grid2">
+      <div>
+        <label class="lbl" for="entities">Namen die niet vertaald worden</label>
+        <textarea id="entities" rows="4" placeholder="Wordt automatisch gevuld na upload (klanten en adviseur)"></textarea>
+        <div class="hint">Eén volledige naam per regel. Voornaam, achternaam en varianten (bijv. “Case, J.”) worden automatisch herkend.</div>
+      </div>
+      <div>
+        <label class="lbl" for="skipPages">Pagina’s niet vertalen (optioneel)</label>
+        <input type="text" id="skipPages" placeholder="bijv. 72-79 (renteblad en voorwaarden geldverstrekker)">
+        <div class="hint">Handig voor bijlagen van derden. Gebruik komma’s en streepjes: 3, 10-12.</div>
+        <label class="chk"><input type="checkbox" id="addNote" checked> <span>Vermelding op pagina 1: <em>“English translation for information purposes only. The Dutch original is legally binding.”</em></span></label>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnRebuild">Opnieuw vertalen</button></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card">
+      <h3>2. Resultaat</h3>
+      <div class="stats">
+        <div class="stat"><b id="statPages">–</b><span>pagina’s</span></div>
+        <div class="stat"><b id="statBlocks">–</b><span>tekstblokken</span></div>
+        <div class="stat"><b id="statDone">–</b><span>automatisch vertaald</span></div>
+        <div class="stat"><b id="statMissing">–</b><span>zinnen te controleren</span></div>
+      </div>
+      <div class="row"><button class="btn primary" id="btnDownload">⬇ Download Engelse PDF</button></div>
+    </section>
+
+    <section class="card" id="previewCard">
+      <div class="prevhead"><h3 style="margin:0">Voorvertoning</h3>
+        <div class="row"><button class="btn ghost" id="prev">‹ Vorige</button><span id="pageNo" style="min-width:130px;text-align:center;font-size:14px"></span><button class="btn ghost" id="next">Volgende ›</button></div></div>
+      <div class="pv">
+        <figure><figcaption>Origineel (NL)</figcaption><div class="cw"><canvas id="cvSrc"></canvas></div></figure>
+        <figure><figcaption>Vertaling (EN)</figcaption><div class="cw"><canvas id="cvOut"></canvas></div></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>3. Niet automatisch vertaalde zinnen</h3>
+      <p class="hint" style="margin-top:-6px">Deze zinnen staan (nog) niet in het vertaalgeheugen en blijven in het Nederlands. Vul een vertaling in en klik op <b>Toepassen</b>. Variaties met andere bedragen of namen worden daarna ook herkend.</p>
+      <p id="missingEmpty" class="note" hidden>Alles is vertaald. 🎉</p>
+      <div id="missingList"></div>
+      <div class="row">
+        <button class="btn" id="btnApply">Toepassen</button>
+        <button class="btn ghost" id="btnCopy" title="Kopieer de ontbrekende zinnen als opdracht voor Claude">Kopieer als prompt</button>
+        <button class="btn ghost" id="btnImport">Importeer JSON</button>
+        <button class="btn ghost" id="btnExport">Exporteer eigen vertalingen</button>
+        <span id="importMsg" class="hint"></span>
+      </div>
+      <input type="file" id="importInput" accept=".json,application/json" hidden>
+    </section>
+  </div>
+
+  <section class="note">
+    <b>Let op:</b> de vertaling is een hulpmiddel. Het Nederlandstalige adviesrapport blijft het juridisch geldende document. Controleer de Engelse versie voordat je deze aan een klant verstrekt.
+  </section>
+</main>
+<footer>Werkt volledig offline: de PDF wordt in je browser verwerkt en nergens naartoe gestuurd. · Vertaalgeheugen afgestemd op Blinqx-adviesrapporten.</footer>
+
+<script type="text/plain" id="pdfjs-worker">/*PDFJS_WORKER*/</script>
+<script>/*PDFJS*/</script>
+<script>/*PDFLIB*/</script>
+<script>/*CORE*/</script>
+<script>/*TM*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
